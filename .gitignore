@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/.local/
+/backups/
+/dist/
+*.spk
+*.bundle
+*.sqlite
+*.sqlite-*
+*.log

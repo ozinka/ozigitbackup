@@ -1,0 +1,24 @@
+# Working on OziGitBackup
+
+Talk to the owner in Ukrainian, including when voice transcription appears in another language. Write code, comments, documentation, UI, tests and commit messages in English.
+
+## Before changing anything
+
+1. Read [current state](docs/status.md), [requirements](docs/requirements.md) and the [decision register](docs/decisions/README.md). Inspect the working tree and any narrower instructions. Respect unrelated edits.
+2. Follow the links relevant to the change. Use [feasibility](docs/research/feasibility.md) for DSM or dependencies, [architecture](docs/architecture.md) for interfaces, [recovery](docs/recovery.md) for stored data and [roadmap](docs/roadmap.md) for scope.
+3. Identify the requirement IDs, acceptance checks and unresolved assumptions. Explicit owner instructions take precedence. Flag conflicts with data safety before making changes.
+4. While architecture and stack are pending, limit work to research, documentation and isolated experiments with synthetic data. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
+
+## Non-negotiable invariants
+
+- Remote changes, missing permissions and incomplete discovery never authorize deletion of local recovery points. Keep verified history independent of mutable mirrors. Default to preserving data on ambiguity.
+- Require offline recovery with standard Git and documented sidecars. Never depend solely on SQLite, GitHub, the service or Btrfs for recovery.
+- Use least privilege. Never include tokens in URLs, arguments, logs, fixtures, backup data or commits. Never execute repository content. Use disposable repositories for destructive tests.
+- Keep dependencies small. Document purpose, license, supported NAS architectures and resource impact before adoption. Do not assume an installed Git, LFS, Docker or a particular filesystem.
+- Use local validation whenever possible. Do not deploy to a NAS, publish a release or push changes without authorization.
+
+## Finish each task
+
+- Run the relevant checks. For documentation check local links, whitespace and consistency of approval states. For storage changes run the offline drill and failure cases in the recovery design. Report exactly what ran and what remains unverified.
+- Update affected requirements, design, tests and README together. Change this file when working conventions change. Record durable decisions with rationale and explicit approval evidence. Keep proposals separate.
+- Replace stale information in the handoff with current blockers, evidence and one actionable next step. Never store secrets, personal account data or raw chat transcripts in project context.
