@@ -29,7 +29,12 @@ func (l lab) check(err error) {
 }
 
 func (l lab) run(dir string, args ...string) (string, error) {
+	return l.runInput(dir, "", args...)
+}
+
+func (l lab) runInput(dir, input string, args ...string) (string, error) {
 	c := exec.Command("git", args...)
+	c.Stdin = strings.NewReader(input)
 	c.Dir = filepath.Join(l.root, dir)
 	c.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + l.root, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_ALLOW_PROTOCOL=file", "GIT_NO_REPLACE_OBJECTS=1", "GIT_AUTHOR_NAME=Fixture", "GIT_AUTHOR_EMAIL=test@example.org", "GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=test@example.org", "GIT_AUTHOR_DATE=2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-01T00:00:00Z"}
 	var stderr bytes.Buffer
@@ -110,15 +115,18 @@ func (l lab) verify(dir string, s state) {
 	}
 }
 
-func (l lab) fixture(i int) state {
+func (l lab) fixture(i, mib int) state {
 	if i == 0 {
 		l.git("", "init", "-q", "-b", "main", "src")
 		l.git("src", "lfs", "install", "--local", "--skip-repo")
 		l.git("src", "lfs", "track", "*.bin")
-		data := make([]byte, 1024*1024)
-		_, err := rand.New(rand.NewSource(42)).Read(data)
-		l.check(err)
-		l.write("src/base.dat", data)
+		random := rand.New(rand.NewSource(42))
+		for offset := 0; offset < mib; offset += 16 {
+			data := make([]byte, min(16, mib-offset)<<20)
+			_, err := random.Read(data)
+			l.check(err)
+			l.write(fmt.Sprintf("src/base-%04d.dat", offset), data)
+		}
 	}
 	if i == 3 || i == 5 {
 		l.git("src", "checkout", "-q", "--orphan", fmt.Sprint("rewrite", i))
@@ -152,11 +160,12 @@ func (l lab) ingest(s state) {
 }
 
 func (l lab) clone(from, to string) { l.git("", "clone", "-q", "--mirror", "--no-local", from, to) }
-func (l lab) bundle(from, to string, s state) {
+func (l lab) bundle(from, to string, s state, m *meter) {
 	l.git(from, "bundle", "create", l.path(to), "--all")
 	l.git("empty", "bundle", "verify", l.path(to))
 	l.clone(to, "verify")
 	l.verify("verify", s)
+	m.sample()
 	l.check(os.RemoveAll(l.path("verify")))
 }
 
@@ -178,7 +187,9 @@ func (l lab) restoreDeletedFile() {
 	l.git("work", "lfs", "fsck")
 }
 
-func TestStorage(t *testing.T) {
+func TestStorage(t *testing.T) { compare(t, 1) }
+
+func compare(t *testing.T, mib int) {
 	for _, mode := range []string{"incident-bundle", "rename", "reflink", "every-bundle"} {
 		t.Run(mode, func(t *testing.T) {
 			l := lab{t, t.TempDir()}
@@ -187,11 +198,12 @@ func TestStorage(t *testing.T) {
 			}
 			l.git("", "init", "--bare", "-q", "empty")
 			l.check(os.Mkdir(l.path("archives"), 0700))
+			m := l.monitor()
 			var previous state
 			archives := map[string]state{}
 			var elapsed time.Duration
 			for i := 0; i < 6; i++ {
-				s := l.fixture(i)
+				s := l.fixture(i, mib)
 				if i == 0 {
 					l.clone("src", "stage")
 				} else {
@@ -224,15 +236,16 @@ func TestStorage(t *testing.T) {
 				name := fmt.Sprintf("archives/%d", i)
 				start := time.Now()
 				if mode == "every-bundle" {
-					l.bundle("stage", name, s)
+					l.bundle("stage", name, s, m)
 					archives[name] = s
 				} else if rewrite {
 					switch mode {
 					case "incident-bundle":
-						l.bundle("active", name, previous)
+						l.bundle("active", name, previous, m)
 					case "rename":
 						l.clone("stage", "replacement")
 						l.verify("replacement", s)
+						m.sample()
 						l.rename("active", name)
 						// Exercise recovery of the old state in the two-rename gap.
 						l.verify(name, previous)
@@ -252,6 +265,7 @@ func TestStorage(t *testing.T) {
 					l.git("active", "fetch", "--atomic", "--prune", "origin")
 				}
 				l.verify("active", s)
+				m.sample()
 				elapsed += time.Since(start)
 				previous = s
 			}
@@ -262,6 +276,7 @@ func TestStorage(t *testing.T) {
 			if len(archives) != want {
 				t.Fatal("archive count")
 			}
+			m.finish()
 			l.rename("src", "unavailable-source")
 			l.rename("stage", "unavailable-stage")
 			l.verify("active", previous)

@@ -2,7 +2,22 @@
 
 **[Automatic rollover accepted](decisions/0002-rollover.md). Physical format proposed.** Treat GitHub as potentially hostile and the NAS operator as trusted. A [mirror](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---mirror) is a disposable fetch cache. Remote updates can overwrite refs. Each published point must remain recoverable after deleting the cache, catalog and credentials.
 
-## Storage Engine PoC
+## Recommended layout after the local experiment
+
+[ADR 0003](decisions/0003-storage.md) is pending. The [combined test](../experiments/storage/combined.md) uses CURRENT, `versions/<id>/git`, a manifest per version and a shared LFS pool. The published bare repositories must be usable without the staging mirror. A normal fast-forward updates one version with an intent file. A rewrite preserves the old directory and publishes a new one. Do not equate every successful check with an independently restorable date.
+
+For an offline drill on this layout, select a verified version directory and clone its git subdirectory into an empty destination using the following command.
+
+```sh
+git clone --mirror --no-local "$VERSION/git" recovered.git
+git -C recovered.git fsck --full
+git -C recovered.git show-ref --head
+git -C recovered.git symbolic-ref HEAD
+```
+
+Compare refs and symbolic HEAD with the selected manifest. Check all referenced LFS objects independently and perform the LFS checkout described below. An unresolved intent, corrupt manifest or invalid CURRENT must trigger investigation before trusting the active state.
+
+## Storage Engine comparison
 
 Primary candidate: incrementally fetch into isolated refs or a staging mirror. Compare with the last published bare repository before mutating its refs. Advance ordinary fast-forwards without a full archive, even when a commit deletes files. Preserve pre-incident refs and all dependent payloads before automatic rollover. Test independent recovery after losing the source and scratch mirror. Avoid object alternates, links to mutable caches and unprotected mirror pruning. An observation only offers date recovery if its state can still be reconstructed.
 
@@ -13,7 +28,7 @@ Compare the following on identical histories. Report new logical bytes separatel
 - Verified self-contained bundle of the previous state only on incidents, followed by incremental active updates.
 - Full bundle per changed state as a control. The protocol below describes that control. Adapt publication and restart checks for each candidate before choosing P2.
 
-## Point format
+## Control design for per-change bundles
 
 Create a dedicated OziGitBackup subdirectory in a user-selected folder on either volume. Never manage sibling files. Partition by provider, host and stable repository ID. Under each repository keep the following.
 
@@ -23,7 +38,7 @@ Create a dedicated OziGitBackup subdirectory in a user-selected folder on either
 
 Record start and finish UTC times, repository identity, display name, Git object format, component coverage, byte sizes, SHA-256 checksums and verification result. Record point role, baseline ID and rollover events in portable sidecars so loss of SQLite cannot silently promote a candidate. Use relative paths validated beneath the root. Store no credentials or authenticated URLs. Source files may already contain sensitive data. Protect the entire share. Checksums detect corruption but cannot establish authenticity against an attacker controlling the NAS.
 
-## Capture and publish
+## Bundle capture and publication
 
 1. Lock by stable identity. Check mount identity, permissions, free space and quota. If a known repository loses access or disappears, record an incident and leave every point untouched. On incomplete pagination never infer deletion.
 2. Start with `git clone --mirror` from a clean URL. Fetch incrementally into the disposable cache. Pruning is allowed only there after checking that the previous verified point exists independently. Reject shallow or partial history. Capture remote default branch separately and check ref stability across the run. Retry boundedly on drift.
@@ -80,7 +95,7 @@ For LFS, populate a clean clone's local LFS object directory from the manifest u
 
 ### Local evidence
 
-The [Go experiment](../experiments/storage/README.md) compares publication methods and restores historical LFS content. Its results do not settle P2.
+The [Go experiment](../experiments/storage/README.md) compares publication methods and restores historical LFS content. In [restart and capacity tests](../experiments/storage/results.md), fresh processes recovered from 11 publication boundaries on two fixture sizes. A two-rename gap required restoring the old active name. A completed fetch with a stale manifest required matching candidate refs, HEAD and LFS before finishing publication. An atomic CURRENT switch avoided both gaps in the isolated pointer experiment. The combined follow-up also recovered after repeated process kills. Power-loss safety and P2 approval remain open.
 
 Apple Git 2.54.0 restored a synthetic repository from a full bundle after an orphan replacement of main, branch deletion, annotated tag deletion and pruning the cache. Both original and cache paths were moved aside. Empty-repository bundle verification, mirror clone, full fsck, ref comparison and symbolic HEAD inspection passed. No LFS, DSM, network isolation or crash durability test was performed.
 

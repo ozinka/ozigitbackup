@@ -7,7 +7,7 @@ Talk to the owner in Ukrainian, including when voice transcription appears in an
 1. Read [current state](docs/status.md), [requirements](docs/requirements.md) and the [decision register](docs/decisions/README.md). Inspect the working tree and any narrower instructions. Respect unrelated edits.
 2. Follow the links relevant to the change. Use [feasibility](docs/research/feasibility.md) for DSM or dependencies, [architecture](docs/architecture.md) for interfaces, [recovery](docs/recovery.md) for stored data and [roadmap](docs/roadmap.md) for scope.
 3. Identify the requirement IDs, acceptance checks and unresolved assumptions. Explicit owner instructions take precedence. Flag conflicts with data safety before making changes.
-4. The stack and automatic rollover are accepted. Phase 1 authorizes an isolated Storage Engine PoC with generated data only. Keep the physical format experimental until P2 is accepted. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
+4. The stack and automatic rollover are accepted. The local Storage Engine PoC is complete. Keep [the proposed format](docs/decisions/0003-storage.md) experimental until P2 is accepted. Keep tests under experiments/storage isolated from real repositories and NAS shares. Use generated data only. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
 
 ## Non-negotiable invariants
 
@@ -20,6 +20,6 @@ Talk to the owner in Ukrainian, including when voice transcription appears in an
 
 ## Finish each task
 
-- Run the relevant checks. For documentation check local links, whitespace and consistency of approval states. For storage changes run the offline drill and failure cases in the recovery design. Report exactly what ran and what remains unverified.
+- Run the relevant checks. For documentation check local links, whitespace and consistency of approval states. For storage changes run go vet and uncached Go tests with the race detector from experiments/storage, including the offline drill and failure cases. See [combined tests](experiments/storage/combined.md) and [capacity tests](experiments/storage/results.md) for opt-in resource measurements. Report the checks, sizes and platforms tested and what remains unverified.
 - Update affected requirements, design, tests and README together. Change this file when working conventions change. Record durable decisions with rationale and explicit approval evidence. Keep proposals separate.
 - Replace stale information in the handoff with current blockers, evidence and one actionable next step. Never store secrets, personal account data or raw chat transcripts in project context.
