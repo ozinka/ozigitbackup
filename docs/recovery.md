@@ -80,6 +80,8 @@ For LFS, populate a clean clone's local LFS object directory from the manifest u
 
 ### Local evidence
 
+The [Go experiment](../experiments/storage/README.md) compares publication methods and restores historical LFS content. Its results do not settle P2.
+
 Apple Git 2.54.0 restored a synthetic repository from a full bundle after an orphan replacement of main, branch deletion, annotated tag deletion and pruning the cache. Both original and cache paths were moved aside. Empty-repository bundle verification, mirror clone, full fsck, ref comparison and symbolic HEAD inspection passed. No LFS, DSM, network isolation or crash durability test was performed.
 
 A second disposable local experiment used Git LFS 3.8.1 and macOS openrsync. It replaced main with an unrelated root, copied two full bundles and the LFS object pool, then moved the source and publication folders aside. Both replica bundles passed independent verification, mirror fsck and ref comparison. Both working copies passed LFS fsck and yielded the expected distinct file contents. The ancestry check detected the rewrite. A dry run with --delete listed the original bundle for removal after its source directory was moved away. This tests static local copies only. The actual NAS job, concurrent publication, interruption and real GitHub LFS transfers remain untested.
