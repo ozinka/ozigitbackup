@@ -7,11 +7,12 @@ Talk to the owner in Ukrainian, including when voice transcription appears in an
 1. Read [current state](docs/status.md), [requirements](docs/requirements.md) and the [decision register](docs/decisions/README.md). Inspect the working tree and any narrower instructions. Respect unrelated edits.
 2. Follow the links relevant to the change. Use [feasibility](docs/research/feasibility.md) for DSM or dependencies, [architecture](docs/architecture.md) for interfaces, [recovery](docs/recovery.md) for stored data and [roadmap](docs/roadmap.md) for scope.
 3. Identify the requirement IDs, acceptance checks and unresolved assumptions. Explicit owner instructions take precedence. Flag conflicts with data safety before making changes.
-4. While architecture and stack are pending, limit work to research, documentation and isolated experiments with synthetic data. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
+4. The stack and automatic rollover are accepted. Phase 1 authorizes an isolated Storage Engine PoC with generated data only. Keep the physical format experimental until P2 is accepted. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
 
 ## Non-negotiable invariants
 
 - Remote changes, missing permissions and incomplete discovery never authorize deletion of local recovery points. Keep verified history independent of mutable mirrors. Default to preserving data on ambiguity.
+- Protect the previous state before automatically activating a verified rewrite. Never run automatic Git LFS prune. Preserve payloads referenced by any current or archived history. Test historical LFS recovery even after deletion in a later commit.
 - Require offline recovery with standard Git and documented sidecars. Never depend solely on SQLite, GitHub, the service or Btrfs for recovery.
 - Use least privilege. Never include tokens in URLs, arguments, logs, fixtures, backup data or commits. Never execute repository content. Use disposable repositories for destructive tests.
 - Keep dependencies small. Document purpose, license, supported NAS architectures and resource impact before adoption. Do not assume an installed Git, LFS, Docker or a particular filesystem.

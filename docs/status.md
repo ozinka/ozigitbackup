@@ -1,22 +1,26 @@
 # Current handoff
 
-**Phase 0 — awaiting owner review.** The initial brief is captured in [requirements](requirements.md). No stack, storage format, license or MVP boundary has been approved. No application code exists.
+**Phase 1 — Storage Engine PoC authorized.** The updated owner brief is captured in [requirements](requirements.md). Stack and automatic rollover are accepted. Storage format, license and final MVP boundary remain open. No application code exists.
 
 ## Evidence so far
 
 - [Desk research](research/feasibility.md) covers DSM 7.2.2 documentation and upstream tools. No SPK has been built or installed.
-- A [synthetic Git drill](recovery.md#local-evidence) recovered the original refs after a forced update and deletions. It did not exercise GitHub, LFS or DSM.
-- The [proposal register](decisions/README.md) links the choices for review. No accepted decisions yet.
+- A [synthetic Git drill](recovery.md#local-evidence) recovered the original refs after a forced update and deletions. A second local drill recovered both unrelated histories and their LFS payloads from a replica. GitHub and DSM remain untested.
+- The [decision register](decisions/README.md) records two accepted decisions. A local Git-only rollover drill also tested a truncated candidate and subsequent forward progress.
 
 ## Next task
 
-Review P1–P3 with the owner. Record each outcome separately. Before the first device experiment, collect the following without credentials or serial numbers.
+Compare an incremental active mirror and incident-only archives with full bundles per change. Test same-filesystem rename, optional reflink and portable bundle export. Measure the complete operation including preparing the replacement. Exercise repeated rewrites, ordinary deletions, missing LFS and interrupted publication. Keep weekly scheduling and administrator-only access as proposed defaults.
+
+First target reported by the owner: Xpenology on Proxmox presenting as DS920+, DSM 7.2.2-72806 Update 3, QEMU with 8 vCPUs and 23.6 GB RAM. SSH is available. Both volumes use SSD storage and Btrfs with roughly 1 TB and 1.2 TB free at observation. The intended backup folder falls under the existing nightly source tree. The one-way rsync job uses --del. Do not change it. DSM shows Git installed, with version, helpers and LFS unverified. Git Server and Snapshot Replication are absent. Expect 20–30 personal and organization repositories, 1–3 using LFS, potentially over 1 GB each. Typical runs every 2–7 days or less often. Both DSM menu and a dedicated HTTPS hostname are desired.
+
+Open checks before device validation
 
 | Input | Why it matters |
 | --- | --- |
-| NAS model, CPU/platform, RAM and exact DSM build | Toolchain, package metadata and worker budget |
-| Destination filesystem, free space, shared-folder ACL and snapshot availability | Recovery path, capacity and optional protection |
-| Approximate repository count, largest Git and LFS sizes, change rate and recovery window | Full bundle feasibility and retention sizing |
-| Intended DSM users and access route | Authorization rules and reverse proxy testing |
+| Actual guest architecture and DSM package platform | Toolchain, package metadata and worker budget |
+| Folder permissions, quota and scheduling overlap | Recovery path, capacity and optional protection |
+| Actual Git and LFS sizes, change rate and acceptable loss window | Full bundle feasibility and retention sizing |
+| Intended DSM users and hostname session flow | Authorization rules and reverse proxy testing |
 
-After approval, follow [phase 1](roadmap.md). Replace this handoff as work progresses.
+See [phase 1](roadmap.md). Device tests require separate authorization.
