@@ -1,0 +1,12 @@
+{
+  ".url": {
+    "com.ozinka.OziGitBackup": {
+      "type": "url",
+      "icon": "images/app_{0}.png",
+      "title": "OziGitBackup",
+      "desc": "Check the native package service",
+      "url": "3rdparty/OziGitBackup/index.html",
+      "allUsers": false
+    }
+  }
+}

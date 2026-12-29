@@ -4,12 +4,12 @@ Every phase has an exit check. Deferred capabilities remain in [requirements](re
 
 ## 0. Context and decisions
 
-Apply the accepted stack and rollover policy, review P2 and P3, verify the guest package platform and collect sizing data. Record decisions before product implementation. No deployment or license choice is implied.
+Apply the accepted stack and rollover policy, apply P2 and review P3, verify the guest package platform and collect sizing data. Record decisions before product implementation. No deployment or license choice is implied.
 
 ## 1. Feasibility experiments
 
-- **Storage Engine, local experiments complete (GIT-1, LFS-1, SAFE-1–3, HIST-1).** Review the [combined results](../experiments/storage/combined.md) and [P2 recommendation](decisions/0003-storage.md). Production readiness requires further device tests.
-- **DSM-1, DSM-2, SAFE-4.** On one agreed model, install an unprivileged test SPK. Prove DSM session validation, denied unauthorized requests, notification delivery, menu launch, lifecycle, reboot, upgrade and shared-folder persistence after uninstall.
+- **Storage Engine, local experiments complete (GIT-1, LFS-1, SAFE-1–3, HIST-1).** Review the [combined results](../experiments/storage/combined.md) and [accepted P2 decision](decisions/0003-storage.md). Production readiness requires further device tests.
+- **DSM-1, DSM-2, SAFE-4.** The [standalone SPK probe](../experiments/spk/README.md) is built locally. Validate installation and upgrade on the agreed guest. Prove DSM session validation, denied unauthorized requests, notification delivery, menu launch, lifecycle, reboot, upgrade and shared-folder persistence after uninstall.
 - **Storage validation on DSM, pending.** Use disposable fixtures to repeat the [recovery drill](recovery.md), measure memory under NAS limits and validate actual quota errors and power-loss durability. Test both volume choices, missing mounts, interrupted rsync and a restore solely from the replica (STORE-1). Compare end-to-end SSD write costs for rename plus replacement, reflink where available and incident bundles versus full bundles on every change.
 
 Exit when the DSM package and storage checks pass or the owner agrees to a revised design. Publish no compatibility claim beyond tested builds.

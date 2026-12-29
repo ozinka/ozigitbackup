@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+dest=${SYNOPKG_PKGDEST:-/var/packages/OziGitBackup/target}
+state=${SYNOPKG_PKGVAR:-/var/packages/OziGitBackup/var}
+case "${1:-}" in
+    start|stop|status|restart) exec "$dest/bin/ozigitbackup" "$1" "$state" ;;
+    *) exit 1 ;;
+esac

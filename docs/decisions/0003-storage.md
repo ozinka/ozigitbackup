@@ -1,6 +1,6 @@
 # 0003 — Incremental mirror with atomic version selection
 
-Proposed 2026-12-29. P2 awaits owner approval. The owner authorized the experiment and approved [automatic rollover](0002-rollover.md). The physical format remains a recommendation.
+Accepted 2026-12-29. After reviewing the local experiments the owner explicitly approved ADR-0003 and requested the native SPK PoC. This format implements [automatic rollover](0002-rollover.md). Device validation remains outstanding.
 
 ## Choice
 

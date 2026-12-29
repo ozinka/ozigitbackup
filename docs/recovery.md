@@ -1,10 +1,10 @@
 # Recovery design P2
 
-**[Automatic rollover accepted](decisions/0002-rollover.md). Physical format proposed.** Treat GitHub as potentially hostile and the NAS operator as trusted. A [mirror](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---mirror) is a disposable fetch cache. Remote updates can overwrite refs. Each published point must remain recoverable after deleting the cache, catalog and credentials.
+**[Automatic rollover accepted](decisions/0002-rollover.md). Physical format accepted in ADR 0003.** Treat GitHub as potentially hostile and the NAS operator as trusted. A [mirror](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---mirror) is a disposable fetch cache. Remote updates can overwrite refs. Each published point must remain recoverable after deleting the cache, catalog and credentials.
 
-## Recommended layout after the local experiment
+## Accepted storage layout
 
-[ADR 0003](decisions/0003-storage.md) is pending. The [combined test](../experiments/storage/combined.md) uses CURRENT, `versions/<id>/git`, a manifest per version and a shared LFS pool. The published bare repositories must be usable without the staging mirror. A normal fast-forward updates one version with an intent file. A rewrite preserves the old directory and publishes a new one. Do not equate every successful check with an independently restorable date.
+[ADR 0003](decisions/0003-storage.md) is accepted. The [combined test](../experiments/storage/combined.md) uses CURRENT, `versions/<id>/git`, a manifest per version and a shared LFS pool. The published bare repositories must be usable without the staging mirror. A normal fast-forward updates one version with an intent file. A rewrite preserves the old directory and publishes a new one. Do not equate every successful check with an independently restorable date.
 
 For an offline drill on this layout, select a verified version directory and clone its git subdirectory into an empty destination using the following command.
 
@@ -26,7 +26,7 @@ Compare the following on identical histories. Report new logical bytes separatel
 - Same-filesystem directory rename with an independently prepared replacement. Include replacement creation and test failure between steps.
 - Optional copy-on-write reflink on a compatible filesystem. Fail explicitly when unavailable. Never silently substitute a full recursive copy.
 - Verified self-contained bundle of the previous state only on incidents, followed by incremental active updates.
-- Full bundle per changed state as a control. The protocol below describes that control. Adapt publication and restart checks for each candidate before choosing P2.
+- Full bundle per changed state as a control. The protocol below describes that control. Use this control for regression comparisons.
 
 ## Control design for per-change bundles
 
@@ -95,7 +95,7 @@ For LFS, populate a clean clone's local LFS object directory from the manifest u
 
 ### Local evidence
 
-The [Go experiment](../experiments/storage/README.md) compares publication methods and restores historical LFS content. In [restart and capacity tests](../experiments/storage/results.md), fresh processes recovered from 11 publication boundaries on two fixture sizes. A two-rename gap required restoring the old active name. A completed fetch with a stale manifest required matching candidate refs, HEAD and LFS before finishing publication. An atomic CURRENT switch avoided both gaps in the isolated pointer experiment. The combined follow-up also recovered after repeated process kills. Power-loss safety and P2 approval remain open.
+The [Go experiment](../experiments/storage/README.md) compares publication methods and restores historical LFS content. In [restart and capacity tests](../experiments/storage/results.md), fresh processes recovered from 11 publication boundaries on two fixture sizes. A two-rename gap required restoring the old active name. A completed fetch with a stale manifest required matching candidate refs, HEAD and LFS before finishing publication. An atomic CURRENT switch avoided both gaps in the isolated pointer experiment. The combined follow-up also recovered after repeated process kills. Power-loss safety remains unverified.
 
 Apple Git 2.54.0 restored a synthetic repository from a full bundle after an orphan replacement of main, branch deletion, annotated tag deletion and pruning the cache. Both original and cache paths were moved aside. Empty-repository bundle verification, mirror clone, full fsck, ref comparison and symbolic HEAD inspection passed. No LFS, DSM, network isolation or crash durability test was performed.
 

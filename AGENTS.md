@@ -7,7 +7,7 @@ Talk to the owner in Ukrainian, including when voice transcription appears in an
 1. Read [current state](docs/status.md), [requirements](docs/requirements.md) and the [decision register](docs/decisions/README.md). Inspect the working tree and any narrower instructions. Respect unrelated edits.
 2. Follow the links relevant to the change. Use [feasibility](docs/research/feasibility.md) for DSM or dependencies, [architecture](docs/architecture.md) for interfaces, [recovery](docs/recovery.md) for stored data and [roadmap](docs/roadmap.md) for scope.
 3. Identify the requirement IDs, acceptance checks and unresolved assumptions. Explicit owner instructions take precedence. Flag conflicts with data safety before making changes.
-4. The stack and automatic rollover are accepted. The local Storage Engine PoC is complete. Keep [the proposed format](docs/decisions/0003-storage.md) experimental until P2 is accepted. Keep tests under experiments/storage isolated from real repositories and NAS shares. Use generated data only. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
+4. The stack and automatic rollover are accepted. The local Storage Engine PoC is complete. Follow [accepted ADR 0003](docs/decisions/0003-storage.md). The current phase covers a self-contained [DSM SPK probe](experiments/spk/README.md). Keep it separate from production data. Run its build and host tests after package changes. Distinguish host validation from actual DSM results. Keep tests under experiments/storage isolated from real repositories and NAS shares. Use generated data only. Obtain owner approval before product implementation, scaffolding frameworks or adding runtime dependencies.
 
 ## Non-negotiable invariants
 
